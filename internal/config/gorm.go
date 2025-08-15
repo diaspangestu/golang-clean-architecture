@@ -10,18 +10,22 @@ import (
 	"time"
 )
 
-func NewDatabase(viper *viper.Viper, log *logrus.Logger) *gorm.DB {
-	username := viper.GetString("database.username")
-	password := viper.GetString("database.password")
-	host := viper.GetString("database.host")
-	port := viper.GetInt("database.port")
-	database := viper.GetString("database.name")
-	idleConnection := viper.GetInt("database.pool.idle")
-	maxConnection := viper.GetInt("database.pool.max")
-	maxLifeTimeConnection := viper.GetInt("database.pool.lifetime")
+func NewDatabase(viper *viper.Viper, log *logrus.Logger, name string) *gorm.DB {
+	sub := viper.Sub(fmt.Sprintf("database.%s", name))
+	if sub == nil {
+		log.Fatalf("database %q not found", name)
+	}
+
+	username := sub.GetString("username")
+	password := sub.GetString("password")
+	host := sub.GetString("host")
+	port := sub.GetInt("port")
+	database := sub.GetString("name")
+	idleConnection := sub.GetInt("pool.idle")
+	maxConnection := sub.GetInt("pool.max")
+	maxLifeTimeConnection := sub.GetInt("pool.lifetime")
 
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local", username, password, host, port, database)
-
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
 		Logger: logger.New(&logrusWriter{Logger: log}, logger.Config{
 			SlowThreshold:             time.Second * 5,

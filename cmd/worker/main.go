@@ -6,6 +6,8 @@ import (
 	"github.com/spf13/viper"
 	"golang-clean-architecture/internal/config"
 	"golang-clean-architecture/internal/delivery/messaging"
+	"golang-clean-architecture/internal/repository"
+	"gorm.io/gorm"
 	"os"
 	"os/signal"
 	"syscall"
@@ -17,11 +19,15 @@ func main() {
 	logger := config.NewLogger(viperConfig)
 	logger.Info("Starting worker service")
 
+	dbCardPro := config.NewDatabase(viperConfig, logger, "cardPro")
+	dbIselin := config.NewDatabase(viperConfig, logger, "iselin")
+
 	ctx, cancel := context.WithCancel(context.Background())
 
 	go RunUserConsumer(logger, viperConfig, ctx)
 	go RunContactConsumer(logger, viperConfig, ctx)
 	go RunAddressConsumer(logger, viperConfig, ctx)
+	go RunCardActivation(dbCardPro, dbIselin, logger, viperConfig, ctx)
 
 	terminateSignals := make(chan os.Signal, 1)
 	signal.Notify(terminateSignals, syscall.SIGINT, syscall.SIGKILL, syscall.SIGTERM)
@@ -58,4 +64,12 @@ func RunUserConsumer(logger *logrus.Logger, viperConfig *viper.Viper, ctx contex
 	userConsumer := config.NewKafkaConsumer(viperConfig, logger)
 	userHandler := messaging.NewUserConsumer(logger)
 	messaging.ConsumeTopic(ctx, userConsumer, "users", logger, userHandler.Consume)
+}
+
+func RunCardActivation(dbCardPro, dbIselin *gorm.DB, logger *logrus.Logger, viperConfig *viper.Viper, ctx context.Context) {
+	logger.Info("setup card activation consumer")
+	cardActivationRepo := repository.NewCardActivationRepository(logger)
+	cardActivationConsumer := config.NewKafkaConsumer(viperConfig, logger)
+	cardActivationHandler := messaging.NewCardActivationConsumer(cardActivationRepo, logger, dbCardPro, dbIselin)
+	messaging.ConsumeTopic(ctx, cardActivationConsumer, "cdp-debit-card-activation", logger, cardActivationHandler.Consume)
 }

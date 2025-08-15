@@ -4,29 +4,47 @@
   },
   "web": {
     "prefork": false,
-    "port": 3000
+    "port": 8080
   },
   "log": {
     "level": 6
   },
   "database": {
-    "username": "root",
-    "password": "",
-    "host": "localhost",
-    "port": 3306,
-    "name": "golang_clean_architecture",
-    "pool": {
-      "idle": 10,
-      "max": 100,
-      "lifetime": 300
+    "cardPro": {
+      "username": "bri",
+      "password": "P@ssw0rd1@#",
+      "host": "172.28.84.136",
+      "port": 3306,
+      "name": "card_management",
+      "pool": {
+        "idle": 10,
+        "max": 100,
+        "lifetime": 300
+      }
+    },
+    "iselin": {
+      "username": "bri",
+      "password": "P@ssw0rd1@#",
+      "host": "172.28.84.136",
+      "port": 3306,
+      "name": "iselin",
+      "pool": {
+        "idle": 10,
+        "max": 100,
+        "lifetime": 300
+      }
     }
   },
   "kafka": {
     "bootstrap": {
-      "servers": "localhost:9092"
+      "servers": "kafka1.dev.bri.co.id:9093,kafka2.dev.bri.co.id:9093,kafka3.dev.bri.co.id:9093"
     },
     "group": {
-      "id": "golang-clean-architecture"
+      "id": "cdp-debit-cardpro-sion"
+    },
+    "sasl": {
+      "username": "BRICDPDEVSVC",
+      "password": "Pwd&46PxwB"
     },
     "auto": {
       "offset": {

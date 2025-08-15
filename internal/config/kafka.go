@@ -11,6 +11,14 @@ func NewKafkaConsumer(config *viper.Viper, log *logrus.Logger) *kafka.Consumer {
 		"bootstrap.servers": config.GetString("kafka.bootstrap.servers"),
 		"group.id":          config.GetString("kafka.group.id"),
 		"auto.offset.reset": config.GetString("kafka.auto.offset.reset"),
+
+		"security.protocol": "SASL_SSL",
+		"sasl.mechanisms":   "PLAIN",
+		"sasl.username":     config.GetString("kafka.sasl.username"),
+		"sasl.password":     config.GetString("kafka.sasl.password"),
+
+		"enable.ssl.certificate.verification":   false,
+		"ssl.endpoint.identification.algorithm": "none",
 	}
 
 	consumer, err := kafka.NewConsumer(kafkaConfig)
